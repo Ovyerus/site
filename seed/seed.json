@@ -90,7 +90,7 @@
         },
         {
           "slug": "subtitle",
-          "label": "Subtitle",
+          "label": "Subtitle / Bluesky teaser",
           "type": "string"
         },
         {
@@ -106,11 +106,6 @@
           "options": {
             "rows": 24
           }
-        },
-        {
-          "slug": "bluesky_announcement",
-          "label": "Bluesky announcement (plain-text teaser)",
-          "type": "text"
         },
         {
           "slug": "comments",

@@ -266,6 +266,7 @@ export async function publishAnnouncement(
               title,
               description:
                 job.description ||
+                job.text.trim() ||
                 `My weekly journal-ish entry for ${sentence}.`,
               thumb: uploaded.blob,
             },

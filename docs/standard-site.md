@@ -14,9 +14,9 @@ announcements.
   useful link/media URLs remain. Rich portable embeds and Bluesky strongrefs are
   not included in this version. `comments.bsky.postCid` is an rkey, not a CID.
 - Only the entry's matching **live revision** supplies article fields. Draft
-  bodies, mutable editor fields, and announcement teasers are not serialized. A
-  corrupt/missing live revision fails safely instead of falling back to drafts
-  or deleting the last valid remote record.
+  bodies, mutable editor fields, and subtitle/Bluesky teaser fields are not
+  serialized. A corrupt/missing live revision fails safely instead of falling
+  back to drafts or deleting the last valid remote record.
 - Immutable CMS IDs map to stored TID record keys. Edits, slug changes,
   unpublish, and republish reuse that key. Deletion keeps a small tombstone for
   identity; creating a different CMS entry creates a different identity.

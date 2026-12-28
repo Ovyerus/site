@@ -201,7 +201,7 @@ describe("Fly deployment boundaries", () => {
     `);
     expect(databaseIsReady(path)).toBe(false);
     db.exec(`
-      ALTER TABLE ec_weeknotes ADD COLUMN bluesky_announcement TEXT;
+      ALTER TABLE ec_weeknotes ADD COLUMN subtitle TEXT;
       CREATE TRIGGER weeknotes_iso_week_insert BEFORE INSERT ON ec_weeknotes BEGIN SELECT 1; END;
       CREATE TRIGGER weeknotes_iso_week_update BEFORE UPDATE ON ec_weeknotes BEGIN SELECT 1; END;
     `);

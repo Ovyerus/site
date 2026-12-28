@@ -14,11 +14,6 @@ const body = field("body", "Body (Markdown)", "text", {
 });
 const description = field("description", "Description", "text");
 
-const announcement = field(
-  "bluesky_announcement",
-  "Bluesky announcement (plain-text teaser)",
-  "text",
-);
 const comments = field(
   "comments",
   "Bluesky thread (bsky: did, postCid)",
@@ -74,10 +69,9 @@ const seed = {
           required: true,
           validation: { pattern: weeknoteIdPattern },
         }),
-        field("subtitle", "Subtitle"),
+        field("subtitle", "Subtitle / Bluesky teaser"),
         description,
         body,
-        announcement,
         comments,
       ],
     },

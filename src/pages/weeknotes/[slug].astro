@@ -3,7 +3,7 @@ import ArticleLayout from "~layouts/ArticleLayout.astro";
 import MarkdownContent from "~components/MarkdownContent.astro";
 import { getArticle } from "~lib/content";
 import { getStandardDocumentUri } from "~lib/standard-site-verification";
-import { getWeeknoteStrings } from "~lib/weeknotes";
+import { getWeeknoteDescription, getWeeknoteStrings } from "~lib/weeknotes";
 
 const slug = Astro.params.slug;
 const weeknote = slug ? await getArticle("weeknotes", slug) : undefined;
@@ -12,8 +12,7 @@ if (!weeknote) return Astro.rewrite("/404");
 const standardDocumentUri = getStandardDocumentUri("weeknotes", slug);
 
 const { title, sentence } = getWeeknoteStrings(weeknote.id);
-const description =
-  weeknote.data.description || `My weekly journal-ish entry for ${sentence}.`;
+const description = getWeeknoteDescription(weeknote.data, sentence);
 ---
 
 <ArticleLayout

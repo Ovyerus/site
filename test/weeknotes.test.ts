@@ -1,6 +1,6 @@
 import { isEqual } from "date-fns";
 import { describe, expect, test } from "vitest";
-import { getWeeknoteStrings } from "~lib/weeknotes";
+import { getWeeknoteDescription, getWeeknoteStrings } from "~lib/weeknotes";
 
 // TODO: fuzzing would probably be nice at some point
 describe("getWeeknoteStrings", () => {
@@ -38,6 +38,21 @@ describe("getWeeknoteStrings", () => {
     expect(strings.written).toBe("January 2nd, 2005");
     expect(strings.title).toBe("Weeknote 53, 2004");
     expect(strings.sentence).toBe("week 53 of 2004");
+  });
+
+  test("description falls back from description to subtitle to the generated sentence", () => {
+    expect(
+      getWeeknoteDescription(
+        { description: "Long description", subtitle: "Teaser" },
+        "week 42 of 2026",
+      ),
+    ).toBe("Long description");
+    expect(
+      getWeeknoteDescription({ subtitle: "Teaser" }, "week 42 of 2026"),
+    ).toBe("Teaser");
+    expect(getWeeknoteDescription({}, "week 42 of 2026")).toBe(
+      "My weekly journal-ish entry for week 42 of 2026.",
+    );
   });
 
   test.each(["2026-w3", "2026-W43", "2026-w00", "2026-w54", "2021-w53"])(

@@ -22,9 +22,7 @@ export function databaseIsReady(path = databasePath()): boolean {
   try {
     db = new DatabaseSync(path, { readOnly: true });
     db.prepare("SELECT title, body FROM ec_posts LIMIT 0").all();
-    db.prepare(
-      "SELECT title, body, bluesky_announcement FROM ec_weeknotes LIMIT 0",
-    ).all();
+    db.prepare("SELECT title, body, subtitle FROM ec_weeknotes LIMIT 0").all();
     db.prepare("SELECT title, body FROM ec_pages LIMIT 0").all();
     db.prepare("SELECT title, tagline FROM ec_home LIMIT 0").all();
     const guards = db

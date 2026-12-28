@@ -68,6 +68,7 @@ describe("Standard.site record builders", () => {
         description: "Summary",
         tags: ["code"],
         teaser: "PRIVATE",
+        subtitle: "PRIVATE SUBTITLE",
         comments: { bsky: { postCid: "actually-rkey" } },
         private: "secret",
       }),
@@ -83,6 +84,7 @@ describe("Standard.site record builders", () => {
       textContent: "A fine post.",
     });
     expect(doc).not.toHaveProperty("teaser");
+    expect(doc).not.toHaveProperty("subtitle");
     expect(doc).not.toHaveProperty("bskyPostRef");
     expect(doc).not.toHaveProperty("private");
   });

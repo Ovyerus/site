@@ -8,6 +8,7 @@ import {
   publishAnnouncement,
 } from "~lib/bluesky-announcement";
 import type { AnnouncementJob } from "~lib/bluesky-announcement-store";
+import blueskyPlugin from "~lib/emdash-bluesky";
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -51,6 +52,28 @@ describe("weeknote announcements", () => {
     expect(() =>
       announcementText("a" + "\u0301".repeat(1500), "2026-w42"),
     ).toThrow("3000-byte");
+  });
+
+  test("validates the merged subtitle field as the Bluesky teaser on save", async () => {
+    const beforeSave = blueskyPlugin.hooks["content:beforeSave"];
+    await expect(
+      beforeSave({
+        collection: "weeknotes",
+        content: { subtitle: "Short teaser" },
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      beforeSave({
+        collection: "weeknotes",
+        content: { subtitle: "x".repeat(400) },
+      }),
+    ).rejects.toMatchObject({ name: "ContentSaveRejectedError" });
+    await expect(
+      beforeSave({
+        collection: "weeknotes",
+        content: { subtitle: 42 },
+      }),
+    ).rejects.toMatchObject({ name: "ContentSaveRejectedError" });
   });
 
   test("never activates outside production even with a posting flag", () => {
@@ -152,7 +175,7 @@ describe("weeknote announcements", () => {
       embed: {
         external: {
           title: "Weeknote 42, 2026",
-          description: "My weekly journal-ish entry for week 42 of 2026.",
+          description: "café ☕",
         },
       },
     });

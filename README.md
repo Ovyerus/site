@@ -28,12 +28,12 @@ EmDash owns published content at request time:
 - **Posts:** title, description, Markdown body, tags, original written/modified
   dates, and optional Bluesky thread metadata. The tag picker starts with the
   archive's existing tags; add new choices in **Content Types → Posts → Tags**.
-- **Weeknotes:** Markdown body, subtitle, description, Bluesky thread metadata,
-  and an optional Bluesky announcement teaser. Set both **ISO week** (the admin
-  title) and the slug to the same real ISO week, e.g. `2026-w43`. Titles are
-  checked on save; publishing and scheduling reject malformed slugs, nonexistent
-  week 53, and mismatched titles. Public titles and dates still derive from the
-  ISO week.
+- **Weeknotes:** Markdown body, subtitle (also the plain-text Bluesky
+  announcement teaser), description, and Bluesky thread metadata. Set both **ISO
+  week** (the admin title) and the slug to the same real ISO week, e.g.
+  `2026-w43`. Titles are checked on save; publishing and scheduling reject
+  malformed slugs, nonexistent week 53, and mismatched titles. Public titles and
+  dates still derive from the ISO week.
 - **Pages:** About and Uses, plus new pages at `/{slug}`. Avoid reserved routes
   such as `posts`, `weeknotes`, `og`, `healthz`, and `_emdash`.
 - **Homepage:** tagline, contact email, title metadata, and homepage social
@@ -51,22 +51,24 @@ under `src/content/` are import archives, not a second live content source.
 `pnpm cms:import` creates `data/` if needed, regenerates `seed/seed.json`, and
 initializes or migrates `data/emdash.db` before importing missing entries. Its
 `skip` conflict policy does not overwrite existing CMS article edits. It runs
-both the weeknote and Bluesky announcement schema migrations. The seed is only
-initial content, not a deployment-time synchronization mechanism.
+both the weeknote title and subtitle/Bluesky teaser schema migrations. The seed
+is only initial content, not a deployment-time synchronization mechanism.
 
 ### Bluesky weeknote announcements
 
-Weeknote announcements are opt-in per entry: fill **Bluesky announcement** with
-the plain-text teaser only; leave it blank to skip. Markdown is not interpreted.
-The complete post must fit Bluesky's 300-grapheme and 3000-byte limits,
-including the generated tag and link; oversized teasers are rejected on save. On
-publish, the site adds `#weeknotes` and the weeknote link, and builds the rich
-card from the existing title, description, and Open Graph data. The generated
-post is attached to the entry's existing `comments` JSON metadata. Existing
-manual Bluesky threads are preserved, and each eligible weeknote is announced at
-most once; failed posts are retried using persistent job state. Private drafts
-are never announced or overwritten: automation operates on the published entry
-and preserves private draft content and status.
+Weeknote announcements are opt-in per entry: fill **Subtitle / Bluesky teaser**
+with the plain-text teaser only; leave it blank to skip. The same value is used
+as the weeknote's public subtitle in the weeknotes list, page preamble, RSS
+title, and generated social previews. Markdown is not interpreted. The complete
+post must fit Bluesky's 300-grapheme and 3000-byte limits, including the
+generated tag and link; oversized teasers are rejected on save. On publish, the
+site adds `#weeknotes` and the weeknote link, and builds the rich card from the
+existing title, description, subtitle/teaser fallback, and Open Graph data. The
+generated post is attached to the entry's existing `comments` JSON metadata.
+Existing manual Bluesky threads are preserved, and each eligible weeknote is
+announced at most once; failed posts are retried using persistent job state.
+Private drafts are never announced or overwritten: automation operates on the
+published entry and preserves private draft content and status.
 
 The worker handles one queued entry per minute. Publishing ensures the recurring
 task exists and reconciles published weeknotes. With no backlog, an announcement
@@ -88,14 +90,14 @@ manager; never commit it. Development is not allowed to post. This app password
 is separate from Atmosphere login, and OAuth login does not grant permission to
 create announcements.
 
-For each existing database, deploy the updated `weeknotes` schema before
-starting the new runtime. `pnpm cms:import` runs the
-`migrate-bluesky-announcements.mjs` migration automatically; on a deployment
-database, run `node scripts/migrate-bluesky-announcements.mjs` against that
-database before starting the updated server. This migration only adds the
-nullable field and its editor schema; it does not rewrite entries or historical
-revisions. The updated runtime cannot store announcement teasers on an
-unmigrated database.
+For each existing database, run `node scripts/migrate-bluesky-announcements.mjs`
+before starting the updated server. `pnpm cms:import` runs it automatically. The
+one-time migration merges any existing `bluesky_announcement` teaser into the
+entry's `subtitle` in live and draft revisions, removes the old editor field
+from `_emdash_fields`, clears the legacy column values, and marks existing
+published subtitle-only entries as skipped so archive subtitles are not
+announced retroactively. It preserves historical revisions and does not rewrite
+the article body. A fresh seed has no separate announcement field.
 
 Run `pnpm build` for standalone Node production output, then `pnpm preview` to
 serve it locally with the private `.env` file. Run
@@ -108,8 +110,8 @@ dependencies, excluding local data and secrets.
 An independent, default-disabled worker can mirror published posts/weeknotes to
 AT Protocol using Standard.site metadata and plaintext. It preserves document
 identity across edits and removes tracked documents after unpublish/delete;
-private drafts and Bluesky teaser fields are excluded. Archive backfill requires
-a separate opt-in. See
+private drafts and subtitle/Bluesky teaser fields are excluded. Archive backfill
+requires a separate opt-in. See
 [configuration, safety, and monitoring](docs/standard-site.md) before enabling
 live PDS writes.
 

@@ -41,7 +41,7 @@ interface ContentRow extends SqlRow {
   live_revision_id: string | null;
   draft_revision_id: string | null;
   comments: string | null;
-  bluesky_announcement: string | null;
+  subtitle: string | null;
   description: string | null;
   live_revision_data: string | null;
   live_revision_author_id: string | null;
@@ -102,8 +102,8 @@ function contentEligibility(row: ContentRow | undefined): Eligibility {
   if (
     row.status !== "published" ||
     row.deleted_at !== null ||
-    typeof row.bluesky_announcement !== "string" ||
-    row.bluesky_announcement.trim().length === 0 ||
+    typeof row.subtitle !== "string" ||
+    row.subtitle.trim().length === 0 ||
     typeof row.live_revision_id !== "string" ||
     liveData === null
   ) {
@@ -218,7 +218,7 @@ export class AnnouncementStore {
             )
             .run(
               entry.slug,
-              entry.bluesky_announcement,
+              entry.subtitle,
               entry.description,
               nextState,
               job.entry_id,
@@ -275,7 +275,7 @@ export class AnnouncementStore {
           candidate.uri === null && candidate.attempts === 0;
         const slug = shouldRefreshText ? entry.slug : candidate.slug;
         const text = shouldRefreshText
-          ? (entry.bluesky_announcement as string)
+          ? (entry.subtitle as string)
           : candidate.text;
         const description = shouldRefreshText
           ? entry.description
@@ -557,7 +557,7 @@ export class AnnouncementStore {
         `
         SELECT e.id, e.slug, e.status, e.deleted_at, e.version,
                e.live_revision_id, e.draft_revision_id, e.comments,
-               e.bluesky_announcement, e.description,
+               e.subtitle, e.description,
                r.data AS live_revision_data, r.author_id AS live_revision_author_id
         FROM ec_weeknotes AS e
         LEFT JOIN revisions AS r
@@ -575,7 +575,7 @@ export class AnnouncementStore {
         `
         SELECT e.id, e.slug, e.status, e.deleted_at, e.version,
                e.live_revision_id, e.draft_revision_id, e.comments,
-               e.bluesky_announcement, e.description,
+               e.subtitle, e.description,
                r.data AS live_revision_data, r.author_id AS live_revision_author_id
         FROM ec_weeknotes AS e
         LEFT JOIN revisions AS r
@@ -597,7 +597,7 @@ export class AnnouncementStore {
         WHERE entry_id = ? AND state IN ('queued', 'retry') AND uri IS NULL AND attempts = 0
       `,
       )
-      .run(entry.slug, entry.bluesky_announcement, entry.description, entryId);
+      .run(entry.slug, entry.subtitle, entry.description, entryId);
   }
 
   #insertJob(entry: ContentRow): void {
@@ -625,7 +625,7 @@ export class AnnouncementStore {
       .run(
         entry.id,
         entry.slug,
-        entry.bluesky_announcement,
+        entry.subtitle,
         entry.description,
         rkey,
         createdAt,

@@ -18,7 +18,7 @@ interface EntryOptions {
   slug?: string;
   status?: string;
   deletedAt?: string | null;
-  teaser?: string | null;
+  subtitle?: string | null;
   description?: string | null;
   rowComments?: Record<string, unknown> | null;
   revisionComments?: Record<string, unknown> | null;
@@ -59,7 +59,7 @@ function fixture(): Fixture {
       live_revision_id TEXT,
       draft_revision_id TEXT,
       comments TEXT,
-      bluesky_announcement TEXT,
+      subtitle TEXT,
       description TEXT
     );
   `);
@@ -107,7 +107,7 @@ function insertEntry(db: DatabaseSync, options: EntryOptions = {}): string {
     `
     INSERT INTO ec_weeknotes (
       id, slug, status, deleted_at, updated_at, version,
-      live_revision_id, draft_revision_id, comments, bluesky_announcement, description
+      live_revision_id, draft_revision_id, comments, subtitle, description
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `,
   ).run(
@@ -120,7 +120,9 @@ function insertEntry(db: DatabaseSync, options: EntryOptions = {}): string {
     liveRevisionId,
     draftRevisionId,
     rowComments === null ? null : JSON.stringify(rowComments),
-    options.teaser === undefined ? "A short authored teaser." : options.teaser,
+    options.subtitle === undefined
+      ? "A short authored teaser."
+      : options.subtitle,
     options.description ?? "A rich-card description.",
   );
   return id;
@@ -274,7 +276,7 @@ describe("durable Bluesky announcement store", () => {
       .run();
     fx.db
       .prepare(
-        "UPDATE ec_weeknotes SET slug = ?, bluesky_announcement = ?, description = ? WHERE id = ?",
+        "UPDATE ec_weeknotes SET slug = ?, subtitle = ?, description = ? WHERE id = ?",
       )
       .run("new-slug", "Changed teaser", "Changed card description", "entry-1");
     store.reconcile();
@@ -298,7 +300,7 @@ describe("durable Bluesky announcement store", () => {
     expect(readJob(fx.db)?.state).toBe("cancelled");
     fx.db
       .prepare(
-        "UPDATE ec_weeknotes SET status = 'published', slug = ?, bluesky_announcement = ?, description = ? WHERE id = ?",
+        "UPDATE ec_weeknotes SET status = 'published', slug = ?, subtitle = ?, description = ? WHERE id = ?",
       )
       .run(
         "republished-slug",
@@ -502,10 +504,7 @@ describe("durable Bluesky announcement store", () => {
       "soft delete",
       "UPDATE ec_weeknotes SET deleted_at = '2026-10-24T00:00:00.000Z' WHERE id = ?",
     ],
-    [
-      "remove teaser",
-      "UPDATE ec_weeknotes SET bluesky_announcement = NULL WHERE id = ?",
-    ],
+    ["remove teaser", "UPDATE ec_weeknotes SET subtitle = NULL WHERE id = ?"],
   ])(
     "cancels a pending job when an entry is no longer eligible (%s)",
     (_label, sql) => {
@@ -523,7 +522,7 @@ describe("durable Bluesky announcement store", () => {
       if (_label !== "soft delete") {
         fx.db
           .prepare(
-            "UPDATE ec_weeknotes SET status = 'published', deleted_at = NULL, bluesky_announcement = ? WHERE id = ?",
+            "UPDATE ec_weeknotes SET status = 'published', deleted_at = NULL, subtitle = ? WHERE id = ?",
           )
           .run("A restored teaser.", "entry-1");
         store.reconcile();

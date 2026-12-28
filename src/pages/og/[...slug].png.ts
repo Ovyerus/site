@@ -6,7 +6,7 @@ import { getArticle } from "~lib/content";
 import satori from "satori";
 import type { APIRoute } from "astro";
 import { formatISO } from "date-fns";
-import { getWeeknoteStrings } from "~lib/weeknotes";
+import { getWeeknoteDescription, getWeeknoteStrings } from "~lib/weeknotes";
 import wordmarkData from "~assets/wordmark-gradient.svg?raw";
 
 const wordmark =
@@ -70,13 +70,9 @@ export const GET: APIRoute = async ({ params }) => {
 
     const { createdAt, title, sentence } = getWeeknoteStrings(weeknote.id);
     imageProps = {
-      overline: weeknote.data.subtitle
-        ? `Weeknotes: ${title.replace("Weeknote", "Week")}`
-        : "Weeknotes",
-      title: weeknote.data.subtitle || title,
-      description:
-        weeknote.data.description ||
-        `My weekly journal-ish entry for ${sentence}.`,
+      overline: "Weeknotes",
+      title,
+      description: getWeeknoteDescription(weeknote.data, sentence),
       createdAt,
     };
   } else {

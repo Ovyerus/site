@@ -147,9 +147,9 @@ were redeployed primary-first on that same published immutable image. The PDS
 matched the author's DID document, and login plus an authenticated read-only
 `getSession` request verified the dedicated credentials. The enabled
 `announce-weeknotes` cron ran on its minute schedule; no published entries had a
-teaser, so nothing was announced and no synthetic test post was sent. All eleven
-secrets reported deployed after the old Machines were removed. Existing backup
-manifests still authenticated with the runtime encryption key.
+subtitle/teaser, so nothing was announced and no synthetic test post was sent.
+All eleven secrets reported deployed after the old Machines were removed.
+Existing backup manifests still authenticated with the runtime encryption key.
 
 **Dashboard/cross-client secret changes:** before a controlled rollout, run
 `fly secrets sync --app site-polished-fog-5586 --stage`, then the exact-target
@@ -383,8 +383,10 @@ seed production to test this feature.
   Sydney. Sessions live in `/data/sessions` **only on the primary**, outside the
   immutable Nix store. Losing/promoting a primary requires signing in again.
 - Finally set the documented Bluesky credentials/gates if desired. Keep
-  announcements disabled during import/validation. A teaser on an already
-  published entry is eligible for an announcement when the worker is enabled.
+  announcements disabled during import/validation. A newly set subtitle/teaser
+  on an already-published entry is eligible for an announcement when the worker
+  is enabled; the subtitle/teaser merge migration marks legacy subtitle-only
+  entries skipped so they are not announced retroactively.
 
 ## Later deployments, backups, and manual failover
 

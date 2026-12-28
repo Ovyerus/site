@@ -15,6 +15,14 @@ export const getWeeknoteStrings = (id: string) => {
   };
 };
 
+export const getWeeknoteDescription = (
+  data: { description?: string; subtitle?: string },
+  sentence: string,
+) =>
+  data.description ||
+  data.subtitle ||
+  `My weekly journal-ish entry for ${sentence}.`;
+
 export const sortWeeknotes = (weeknotes: WeeknoteEntry[]) => {
   for (const { id } of weeknotes) parseWeeknoteId(id);
   return weeknotes.toSorted(({ id: a }, { id: b }) =>

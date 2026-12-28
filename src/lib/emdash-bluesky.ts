@@ -28,15 +28,14 @@ export default {
       await schedule(ctx);
     },
     "content:beforeSave": async ({ collection, content }) => {
-      if (collection !== "weeknotes" || content.bluesky_announcement == null)
-        return;
+      if (collection !== "weeknotes" || content.subtitle == null) return;
       try {
-        if (typeof content.bluesky_announcement !== "string") {
-          throw new Error("Bluesky announcement must be plain text.");
+        if (typeof content.subtitle !== "string") {
+          throw new Error("Subtitle / Bluesky teaser must be plain text.");
         }
-        if (content.bluesky_announcement.trim()) {
+        if (content.subtitle.trim()) {
           // Every ISO week identifier has the same length, including staged slugs.
-          announcementText(content.bluesky_announcement, "2000-w01");
+          announcementText(content.subtitle, "2000-w01");
         }
       } catch (error) {
         throw new ContentSaveRejectedError((error as Error).message);
