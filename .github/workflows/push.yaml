@@ -67,13 +67,14 @@ jobs:
         run: |
           docker load < result
           docker tag ovyerus-site-container ghcr.io/ovyerus/site:latest
-          docker push ghcr.io/ovyerus/site:latest
-          image="$(docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/ovyerus/site:latest)"
-          case "$image" in
-            ghcr.io/ovyerus/site@sha256:*) ;;
-            *) echo "Missing immutable GHCR image digest" >&2; exit 1 ;;
-          esac
-          echo "image=$image" >> "$GITHUB_OUTPUT"
+          push_output="$(docker push ghcr.io/ovyerus/site:latest 2>&1)"
+          printf '%s\n' "$push_output"
+          digest="$(printf '%s\n' "$push_output" | sed -nE 's/.*digest: (sha256:[0-9a-f]{64}).*/\1/p' | tail -n1)"
+          if [ -z "$digest" ]; then
+            echo "Missing immutable GHCR image digest" >&2
+            exit 1
+          fi
+          echo "image=ghcr.io/ovyerus/site@$digest" >> "$GITHUB_OUTPUT"
 
       - name: Deploy primary, then replicas
         run: |

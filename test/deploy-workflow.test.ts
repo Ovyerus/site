@@ -16,10 +16,51 @@ const workflow = parse(readFileSync(".github/workflows/push.yaml", "utf8"));
 const script = workflow.jobs.docker.steps.find(
   (step: { name?: string }) => step.name === "Deploy primary, then replicas",
 ).run;
+const pushScript = workflow.jobs.docker.steps.find(
+  (step: { name?: string }) => step.name === "Push Docker image",
+).run;
 const bash = process.env
   .PATH!.split(delimiter)
   .map((path) => join(path, "bash"))
   .find(existsSync)!;
+
+function pushImage(output: string, status = 0) {
+  const root = mkdtempSync(join(tmpdir(), "site-push-test-"));
+  try {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(
+      join(bin, "docker"),
+      `#!${process.execPath}
+const command = process.argv[2];
+if (command === "push") {
+  process.stderr.write(process.env.FAKE_PUSH_OUTPUT ?? "");
+  process.exit(Number(process.env.FAKE_PUSH_STATUS ?? "0"));
+}
+process.exit(0);
+`,
+      { mode: 0o700 },
+    );
+    const outputFile = join(root, "github-output");
+    writeFileSync(outputFile, "");
+    const scriptPath = join(root, "push.bash");
+    writeFileSync(scriptPath, `set -e\n${pushScript}`);
+    writeFileSync(join(root, "result"), "");
+    const result = spawnSync(bash, [scriptPath], {
+      cwd: root,
+      encoding: "utf8",
+      env: {
+        PATH: `${bin}:${process.env.PATH}`,
+        GITHUB_OUTPUT: outputFile,
+        FAKE_PUSH_OUTPUT: output,
+        FAKE_PUSH_STATUS: String(status),
+      },
+    });
+    return { ...result, output: readFileSync(outputFile, "utf8") };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
 
 function deploy(primary: string, replicas: string, failPrimary = false) {
   const root = mkdtempSync(join(tmpdir(), "site-deploy-test-"));
@@ -86,6 +127,24 @@ describe("deployment workflow", () => {
   });
   test("shell syntax is valid", () => {
     execFileSync(bash, ["-n"], { input: script });
+    execFileSync(bash, ["-n"], { input: pushScript });
+  });
+  test("captures the digest printed by docker push", () => {
+    const digest =
+      "sha256:60a869fe1b96d2ad52341011f5cba065d3c9626c04acdcbfb077dc49758a84d9";
+    const result = pushImage(`latest: digest: ${digest} size: 14198\n`);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.output).toBe(`image=ghcr.io/ovyerus/site@${digest}\n`);
+    expect(result.stdout).toContain(`latest: digest: ${digest}`);
+  });
+  test("fails when docker push does not print a digest", () => {
+    const result = pushImage("pushed\n");
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("Missing immutable GHCR image digest");
+  });
+  test("fails when docker push fails", () => {
+    const result = pushImage("", 1);
+    expect(result.status).not.toBe(0);
   });
   test.each([
     ["", "b2,c3"],
