@@ -1,6 +1,6 @@
-import Montserrat400 from "@fontsource/montserrat/files/montserrat-latin-400-normal.woff";
-import MontserratItalic400 from "@fontsource/montserrat/files/montserrat-latin-400-italic.woff";
-import MontserratItalic700 from "@fontsource/montserrat/files/montserrat-latin-700-italic.woff";
+import Montserrat400 from "@fontsource/montserrat/files/montserrat-latin-400-normal.woff2";
+import MontserratItalic400 from "@fontsource/montserrat/files/montserrat-latin-400-italic.woff2";
+import MontserratItalic700 from "@fontsource/montserrat/files/montserrat-latin-700-italic.woff2";
 import { Resvg } from "@resvg/resvg-js";
 import { getArticle } from "~lib/content";
 import satori from "satori";

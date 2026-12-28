@@ -1,7 +1,7 @@
-diff --git a/dist/adapters-B4-nbElt.d.mts b/dist/adapters-B4-nbElt.d.mts
-index 8da6ac758d40134c3ed53ccdfecc384411af20db..cfd6914bebdb453c73a67b22eb3e203dcaf690af 100644
---- a/dist/adapters-B4-nbElt.d.mts
-+++ b/dist/adapters-B4-nbElt.d.mts
+diff --git a/dist/adapters-DZxGxe5y.d.mts b/dist/adapters-DZxGxe5y.d.mts
+index ba897af7a32d6a714c08cef6557594315e781fe5..66fff42b090317a273826e287e52ab39fc6654ae 100644
+--- a/dist/adapters-DZxGxe5y.d.mts
++++ b/dist/adapters-DZxGxe5y.d.mts
 @@ -97,6 +97,8 @@ interface DatabaseDescriptor {
    supportsCollectionDeletionGuard?: boolean;
  }
@@ -11,16 +11,16 @@ index 8da6ac758d40134c3ed53ccdfecc384411af20db..cfd6914bebdb453c73a67b22eb3e203d
    /**
     * Database URL (e.g., "file:./data.db")
     */
-diff --git a/dist/artifacts-D-O-qj9C.mjs b/dist/artifacts-D-O-qj9C.mjs
-index 09f95b79c652149817c0348f614ed85130141d0b..8f8bdc36f8b9f7fda0a0f3fd31a062c232896ac9 100644
---- a/dist/artifacts-D-O-qj9C.mjs
-+++ b/dist/artifacts-D-O-qj9C.mjs
+diff --git a/dist/artifacts-MuTxIhBZ.mjs b/dist/artifacts-MuTxIhBZ.mjs
+index 58178454a61b4e425d09ee652fe60170ebcc178f..7062bc680a2cb2bba9a43e6fab3ee0afe297145d 100644
+--- a/dist/artifacts-MuTxIhBZ.mjs
++++ b/dist/artifacts-MuTxIhBZ.mjs
 @@ -1,3 +1,4 @@
 +import { isReadOnly } from "./read-only.mjs";
- import { d as __exportAll } from "./runner-wqt4BrIW.mjs";
- import { n as isMissingTableError } from "./db-errors-CBD5yMro.mjs";
- import { t as after } from "./after-PcEvMY_6.mjs";
-@@ -258,6 +259,7 @@ async function repairRedirectArtifacts(db) {
+ import { p as __exportAll } from "./runner-BYp5a4HS.mjs";
+ import { r as isMissingTableError } from "./db-errors-DFMn-g6o.mjs";
+ import { t as after } from "./after-C3fg9Hyh.mjs";
+@@ -269,6 +270,7 @@ async function repairRedirectArtifacts(db) {
  	}
  }
  function scheduleRedirectRepair(db) {
@@ -29,15 +29,15 @@ index 09f95b79c652149817c0348f614ed85130141d0b..8f8bdc36f8b9f7fda0a0f3fd31a062c2
  	if (repairState.runningUntil > now) return;
  	const runningUntil = now + REPAIR_LEASE_MS;
 diff --git a/dist/astro/middleware/redirect.mjs b/dist/astro/middleware/redirect.mjs
-index 7b9964a28ca15e919f25e6d3dd178299e3d4429d..d280bedbbf26568d081ace9289f38cb74c66afb0 100644
+index a2c90f1117fbc6c9904c2874c63e4872c023d848..30fd0168e38bc9733f95cb4ed0663b5b9ed80641 100644
 --- a/dist/astro/middleware/redirect.mjs
 +++ b/dist/astro/middleware/redirect.mjs
 @@ -1,3 +1,4 @@
 +import { isReadOnly } from "../../read-only.mjs";
- import "../../dialect-helpers-7_IqPdh9.mjs";
- import "../../config-CvmjJcVw.mjs";
- import { t as after } from "../../after-PcEvMY_6.mjs";
-@@ -25,6 +26,7 @@ function warnUnsafeDestination(id) {
+ import { getRequestContext, runWithContext } from "../../request-context.mjs";
+ import { t as after } from "../../after-C3fg9Hyh.mjs";
+ import { n as peekRequestCache } from "../../request-cache-BYMs-BGX.mjs";
+@@ -36,6 +37,7 @@ function warnUnsafeDestination(id) {
  	console.warn(`[emdash:redirects] Skipping redirect ${id}: destination is not a site-relative path`);
  }
  function recordHitInBackground(repo, id) {
@@ -45,25 +45,25 @@ index 7b9964a28ca15e919f25e6d3dd178299e3d4429d..d280bedbbf26568d081ace9289f38cb7
  	after(async () => {
  		try {
  			await repo.recordHit(id);
-@@ -84,7 +86,7 @@ const onRequest = defineMiddleware(async (context, next) => {
- 		if (response.status === 404) context.cache?.set(false);
- 		const location = response.headers.get("location");
- 		const missedByRedirect = isRedirectCode(response.status) && (location === "/404" || location === "/404/");
--		if (response.status === 404 && pathname !== "/404" && pathname !== "/404/" || missedByRedirect) {
-+		if (!isReadOnly() && (response.status === 404 && pathname !== "/404" && pathname !== "/404/" || missedByRedirect)) {
- 			const referrer = context.request.headers.get("referer") ?? null;
- 			const userAgent = context.request.headers.get("user-agent") ?? null;
- 			after(async () => {
+@@ -222,7 +224,7 @@ const onRequest = defineMiddleware(async (context, next) => {
+ 			const location = response.headers.get("location");
+ 			const missedByRedirect = isRedirectCode(response.status) && (location === "/404" || location === "/404/");
+ 			const missedDirectly = response.status === 404 && pathname !== "/404" && pathname !== "/404/";
+-			if (virtualConfig?.notFoundLog !== false && (missedDirectly || missedByRedirect)) {
++			if (!isReadOnly() && virtualConfig?.notFoundLog !== false && (missedDirectly || missedByRedirect)) {
+ 				const referrer = context.isPrerendered ? null : context.request.headers.get("referer") ?? null;
+ 				const userAgent = context.isPrerendered ? null : context.request.headers.get("user-agent") ?? null;
+ 				after(async () => {
 diff --git a/dist/astro/middleware.mjs b/dist/astro/middleware.mjs
-index 1b145f65d556578015f96e7c91455f59e493e96f..8415d0ba141a273b9ed40630be17bf67aa94f561 100644
+index 6730803bcf463b9de3fd90f3f6e5068c7477fb84..82f77019c61d869fbefbb8437733217ec11a33c5 100644
 --- a/dist/astro/middleware.mjs
 +++ b/dist/astro/middleware.mjs
 @@ -1,3 +1,4 @@
 +import { isReadOnly } from "../read-only.mjs";
- import "../runner-wqt4BrIW.mjs";
- import { n as isMissingTableError } from "../db-errors-CBD5yMro.mjs";
- import "../dialect-helpers-7_IqPdh9.mjs";
-@@ -707,6 +708,7 @@ const NOOP_COOKIE_JAR = {
+ import { r as isMissingTableError } from "../db-errors-DFMn-g6o.mjs";
+ import { setI18nConfig } from "../i18n/config.mjs";
+ import { t as EmDashConfigurationError } from "../errors-BJaCti1e.mjs";
+@@ -320,6 +321,7 @@ const NOOP_COOKIE_JAR = {
  */
  const CRON_EVENT_URL = new URL("https://cron.emdash.internal/");
  function resolveConfiguredMigrationMode(config) {
@@ -72,10 +72,10 @@ index 1b145f65d556578015f96e7c91455f59e493e96f..8415d0ba141a273b9ed40630be17bf67
  	const importMetaOverride = import.meta.env.EMDASH_MIGRATIONS_MODE;
  	return resolveRuntimeMigrationMode(config.migrations, {
 diff --git a/dist/db/index.mjs b/dist/db/index.mjs
-index 426e2ae0390cc28df92e82e9af9093283e630731..dccbfb91e4215ca64833e6cbbfd12ccb7d8b0e30 100644
+index 82bc3431a700648bf5584cbb9699f7f97fe72cb5..5df5a8917869fb38aed16090e87d5a6516f0c02a 100644
 --- a/dist/db/index.mjs
 +++ b/dist/db/index.mjs
-@@ -27,7 +27,7 @@ function sqlite(config) {
+@@ -24,7 +24,7 @@ function sqlite(config) {
  		type: "sqlite",
  		migrations: {
  			entrypoint: "emdash/internal/db/sqlite-migrations",
@@ -85,7 +85,7 @@ index 426e2ae0390cc28df92e82e9af9093283e630731..dccbfb91e4215ca64833e6cbbfd12ccb
  	};
  }
 diff --git a/dist/db/sqlite-migrations.d.mts b/dist/db/sqlite-migrations.d.mts
-index a02066193c643c106457f79e36093838f4860b9b..10e5aa4c649673e2eb756a49b4cae69e8f42915a 100644
+index 2c47f9a522be30b3c15778c2fdcbbeba24ad751a..f54a771a2834e38109c2c28786bc8b89df0d5d2c 100644
 --- a/dist/db/sqlite-migrations.d.mts
 +++ b/dist/db/sqlite-migrations.d.mts
 @@ -2,6 +2,7 @@ import { i as MigrationExecutorFactoryContext, n as MigrationExecutor } from "..
@@ -97,26 +97,25 @@ index a02066193c643c106457f79e36093838f4860b9b..10e5aa4c649673e2eb756a49b4cae69e
  }
  declare function createMigrationExecutor(manifestConfig: SqliteMigrationManifestConfig, context: MigrationExecutorFactoryContext): Promise<MigrationExecutor>;
 diff --git a/dist/db/sqlite-migrations.mjs b/dist/db/sqlite-migrations.mjs
-index b7f3744ea936184a3948f5dbc1d3e2ff57fd7b53..0fa8f6ddcef46b87c4102d5555c4c00652d92944 100644
+index 52f17f1a4e9ec3325fa3c8cfceb32177422291c6..4ee5ae80c97a250a9fd64ef27876e55f50da1256 100644
 --- a/dist/db/sqlite-migrations.mjs
 +++ b/dist/db/sqlite-migrations.mjs
-@@ -10,7 +10,8 @@ import { isAbsolute, resolve } from "node:path";
+@@ -5,7 +5,7 @@ import { isAbsolute, resolve } from "node:path";
  
  //#region src/db/sqlite-migrations.ts
  function resolveDatabasePath(manifestConfig, context) {
 -	const configuredUrl = context.overrides?.database ?? manifestConfig.url;
-+	const configuredUrl = context.overrides?.database ??
-+		(manifestConfig.urlEnv ? context.env[manifestConfig.urlEnv] : undefined) ?? manifestConfig.url;
++	const configuredUrl = context.overrides?.database ?? (manifestConfig.urlEnv ? context.env[manifestConfig.urlEnv] : undefined) ?? manifestConfig.url;
  	if (typeof configuredUrl !== "string" || configuredUrl.length === 0) throw new Error("SQLite migration database path is missing.");
  	const path = configuredUrl.startsWith("file:") ? configuredUrl.slice(5) : configuredUrl;
  	if (path.length === 0) throw new Error("SQLite migration database path is missing.");
 diff --git a/dist/db/sqlite.mjs b/dist/db/sqlite.mjs
-index 74c0157b367c076e593b47b12f51fec1ef3de9bc..0ba95f83dfab2e08187c31d11c8a56be952b99b7 100644
+index 6db1c41c24efb56089a6826a424a5c367e190f88..27230f431c75bb4d59affa1fb1cefc22c17b1cfe 100644
 --- a/dist/db/sqlite.mjs
 +++ b/dist/db/sqlite.mjs
 @@ -1,3 +1,4 @@
 +import { isReadOnly } from "../read-only.mjs";
- import { t as openNodeSqliteDatabase } from "../node-sqlite-compat-VuyzJw1b.mjs";
+ import { t as openNodeSqliteDatabase } from "../node-sqlite-compat-DlHLNyBb.mjs";
  import { SqliteDialect } from "kysely";
  
 @@ -12,8 +13,8 @@ import { SqliteDialect } from "kysely";
@@ -130,24 +129,24 @@ index 74c0157b367c076e593b47b12f51fec1ef3de9bc..0ba95f83dfab2e08187c31d11c8a56be
  }
  
  //#endregion
-diff --git a/dist/emdash-runtime-C4oFeVpN.mjs b/dist/emdash-runtime-C4oFeVpN.mjs
-index aa2147dfcfeaa96fd712e460098920a9a2bc432b..553352452dcae59ac368e06afcd56dbf0033d405 100644
---- a/dist/emdash-runtime-C4oFeVpN.mjs
-+++ b/dist/emdash-runtime-C4oFeVpN.mjs
+diff --git a/dist/emdash-runtime-DIoG4i59.mjs b/dist/emdash-runtime-DIoG4i59.mjs
+index bf32330b1201370e43ea27aa7be2d217eb63c81b..8d0115be0e49aeb62b1fbf9c9ce293335370c353 100644
+--- a/dist/emdash-runtime-DIoG4i59.mjs
++++ b/dist/emdash-runtime-DIoG4i59.mjs
 @@ -1,3 +1,4 @@
 +import { isReadOnly, assertWritable } from "./read-only.mjs";
- import { i as MigrationLockHeldError, n as MIGRATION_RACE_WAIT_MS, r as MigrationFailedError } from "./runner-wqt4BrIW.mjs";
- import { n as isMissingTableError } from "./db-errors-CBD5yMro.mjs";
- import { d as isSqlite, m as listTablesLike } from "./dialect-helpers-7_IqPdh9.mjs";
-@@ -1189,6 +1190,7 @@ var EmDashRuntime = class EmDashRuntime {
+ import { a as MigrationRowLimitError, c as isLatestMigrationApplied, i as MigrationLockHeldError, n as MIGRATION_RACE_WAIT_MS, r as MigrationFailedError } from "./runner-BYp5a4HS.mjs";
+ import { r as isMissingTableError } from "./db-errors-DFMn-g6o.mjs";
+ import { d as isSqlite, g as listTablesLike } from "./dialect-helpers-4AEEkN4w.mjs";
+@@ -1712,6 +1713,7 @@ var EmDashRuntime = class EmDashRuntime {
  		return { published };
  	}
  	async runScheduledTasksWithStats(options = {}) {
 +		assertWritable();
  		if (options.invalidateContentCache) this.pluginContentCacheInvalidator = options.invalidateContentCache;
- 		let processed = 0;
- 		if (this.cronExecutor) {
-@@ -1761,11 +1763,11 @@ var EmDashRuntime = class EmDashRuntime {
+ 		try {
+ 			await this.ensureStorageIndexesSynced();
+@@ -2711,11 +2713,11 @@ var EmDashRuntime = class EmDashRuntime {
  			await disposeReadDb();
  			throw missingManualSchemaError;
  		}
@@ -161,33 +160,33 @@ index aa2147dfcfeaa96fd712e460098920a9a2bc432b..553352452dcae59ac368e06afcd56dbf
  			try {
  				if ((await activateMediaUsageCapture(db, { writersDrained: true })).outcome !== "active") throw new Error("Fresh-site media usage activation did not complete");
  			} catch (error) {
-@@ -1932,6 +1934,7 @@ var EmDashRuntime = class EmDashRuntime {
+@@ -2889,6 +2891,7 @@ var EmDashRuntime = class EmDashRuntime {
  		let cronExecutor = null;
  		let cronScheduler = null;
- 		await phase("rt.cron", "Cron init (recovery deferred post-response)", async () => {
+ 		await phase("rt.cron", "Cron init", async () => {
 +			if (isReadOnly()) return;
  			try {
  				cronExecutor = new CronExecutor(resolveDb, invokeCronHook, deps.now);
  				pipeline.setContextFactory({ cronReschedule: () => cronScheduler?.reschedule() });
-@@ -2007,7 +2010,7 @@ var EmDashRuntime = class EmDashRuntime {
+@@ -2940,7 +2943,7 @@ var EmDashRuntime = class EmDashRuntime {
  		runtimeRef.current = runtime;
  		sandboxRunner?.setCommentModerate?.((pluginId, id, status, expectedStatus) => runtime.handlePluginCommentModerate(pluginId, id, status, expectedStatus));
  		sandboxRunner?.setContentActions?.(contentActions);
--		if (ownsConfiguredDb && pluginStatesRead) await phase("rt.lifecycle", "Config plugin install/activate", () => runtime.installUnrecordedConfigPlugins(deps.plugins, new Map(pluginStates)));
-+		if (!isReadOnly() && ownsConfiguredDb && pluginStatesRead) await phase("rt.lifecycle", "Config plugin install/activate", () => runtime.installUnrecordedConfigPlugins(deps.plugins, new Map(pluginStates)));
- 		return runtime;
- 	}
- 	/**
-@@ -2055,7 +2058,7 @@ var EmDashRuntime = class EmDashRuntime {
+-		if (ownsConfiguredDb && pluginStatesRead) {
++		if (!isReadOnly() && ownsConfiguredDb && pluginStatesRead) {
+ 			const configPlugins = [...deps.plugins, ...allPipelinePlugins.filter((plugin) => configuredSandboxIds.has(plugin.id))];
+ 			await phase("rt.lifecycle", "Config plugin install/activate", () => runtime.installUnrecordedConfigPlugins(configPlugins, new Map(pluginStates)));
+ 		}
+@@ -3004,7 +3007,7 @@ var EmDashRuntime = class EmDashRuntime {
  				log: kyselyLogOption()
  			});
  			try {
--				await enforceRuntimeMigrationPolicy(db, deps.migrationMode ?? "auto");
-+				await enforceRuntimeMigrationPolicy(db, isReadOnly() ? "check" : (deps.migrationMode ?? "auto"));
- 			} catch (error) {
- 				if (error instanceof MigrationFailedError || error instanceof MigrationLockHeldError) holder.failures.set(cacheKey, {
- 					at: Date.now(),
-@@ -2397,9 +2400,11 @@ var EmDashRuntime = class EmDashRuntime {
+-				await enforceRuntimeMigrationPolicy(db, deps.migrationMode ?? "auto", {
++				await enforceRuntimeMigrationPolicy(db, isReadOnly() ? "check" : (deps.migrationMode ?? "auto"), {
+ 					contentRowLimit: autoMigrationContentRowLimit(),
+ 					latestMigrationApplied: options?.latestMigrationApplied
+ 				});
+@@ -3343,9 +3346,11 @@ var EmDashRuntime = class EmDashRuntime {
  				}
  				return selections;
  			},
@@ -200,8 +199,8 @@ index aa2147dfcfeaa96fd712e460098920a9a2bc432b..553352452dcae59ac368e06afcd56dbf
 +				if (!isReadOnly()) await optionsRepo.delete(key);
  			},
  			preferredHints,
- 			fallbackProviders: new Set([DEFAULT_COMMENT_MODERATOR_PLUGIN_ID])
-@@ -2579,7 +2584,7 @@ var EmDashRuntime = class EmDashRuntime {
+ 			fallbackProviders: new Set([
+@@ -3523,7 +3528,7 @@ var EmDashRuntime = class EmDashRuntime {
  	* defend against FTS not existing yet (pre-setup).
  	*/
  	async ensureSearchHealthy() {
@@ -210,15 +209,15 @@ index aa2147dfcfeaa96fd712e460098920a9a2bc432b..553352452dcae59ac368e06afcd56dbf
  		try {
  			await singleFlightCached(this._searchHealthCache, async () => {
  				try {
-diff --git a/dist/fence-vc3aHgRA.mjs b/dist/fence-vc3aHgRA.mjs
-index 3730a54477a719d529b39dbc13601e1296ab24dd..6eca5b9dcd1e170e16e767a838966992f49eb8f2 100644
---- a/dist/fence-vc3aHgRA.mjs
-+++ b/dist/fence-vc3aHgRA.mjs
+diff --git a/dist/fence-CJJNUEum.mjs b/dist/fence-CJJNUEum.mjs
+index 2dd395ff199954e1bab4ae487f8b00bcbf6dbe00..c98e8bd25753cf7a11c5dae28618a5e35bdd31a8 100644
+--- a/dist/fence-CJJNUEum.mjs
++++ b/dist/fence-CJJNUEum.mjs
 @@ -1,3 +1,4 @@
 +import { isReadOnly, assertWritable } from "./read-only.mjs";
- import { n as isMissingTableError } from "./db-errors-CBD5yMro.mjs";
- import { y as tableExists } from "./dialect-helpers-7_IqPdh9.mjs";
- import { t as apiError } from "./error-DxgQdaZ_.mjs";
+ import { r as isMissingTableError } from "./db-errors-DFMn-g6o.mjs";
+ import { S as tableExists } from "./dialect-helpers-4AEEkN4w.mjs";
+ import { t as apiError } from "./error-Cg2g6bA0.mjs";
 @@ -142,6 +143,7 @@ const NOTHING_TO_RECORD = async () => {};
  * was captured while the write ran still sees it.
  */
@@ -235,11 +234,34 @@ index 3730a54477a719d529b39dbc13601e1296ab24dd..6eca5b9dcd1e170e16e767a838966992
  	const status = await readSiteWriteFence(db);
  	if (status.error) return apiError(status.error.code, status.error.message, status.error.status);
  	return null;
-diff --git a/dist/node-sqlite-compat-VuyzJw1b.mjs b/dist/node-sqlite-compat-VuyzJw1b.mjs
-index c65c473ed78f4d8e97f3ab1e839cd2c343dad486..f2f6176f2a03515feb7634f25c52983b635ca683 100644
---- a/dist/node-sqlite-compat-VuyzJw1b.mjs
-+++ b/dist/node-sqlite-compat-VuyzJw1b.mjs
-@@ -12,6 +12,7 @@ var NodeSqliteCompatDatabase = class {
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 4a9dad2fe9c18fddac55cf94ffb2b43da916a8af..eeb84066790e2ba67a2a1ebefceb521ecc88c662 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -1,3 +1,4 @@
++import { isReadOnly } from "./read-only.mjs";
+ import { o as getExactMigrationStatus, s as getMigrationStatus, t as MIGRATION_NAMES } from "./runner-BYp5a4HS.mjs";
+ import { t as EmDashDatabaseError } from "./errors-9P_FDrJ_.mjs";
+ import { getFallbackChain, getI18nConfig, isI18nEnabled, resolveContentCreateLocale } from "./i18n/config.mjs";
+@@ -1490,9 +1491,11 @@ var PluginManager = class {
+ 			isActive: (pluginId) => this.isActive(pluginId),
+ 			getOption: (key) => optionsRepo.get(key),
+ 			getOptions: (keys) => optionsRepo.getMany(keys),
+-			setOption: (key, value) => optionsRepo.set(key, value),
++			setOption: async (key, value) => {
++				if (!isReadOnly()) await optionsRepo.set(key, value);
++			},
+ 			deleteOption: async (key) => {
+-				await optionsRepo.delete(key);
++				if (!isReadOnly()) await optionsRepo.delete(key);
+ 			},
+ 			preferredHints
+ 		});
+diff --git a/dist/node-sqlite-compat-DlHLNyBb.mjs b/dist/node-sqlite-compat-DlHLNyBb.mjs
+index b4c3b5da6c0dc465644fc3f0df6cd3c62fff8720..97e53b815ad2360578494afe5c31b19548bb07e4 100644
+--- a/dist/node-sqlite-compat-DlHLNyBb.mjs
++++ b/dist/node-sqlite-compat-DlHLNyBb.mjs
+@@ -17,6 +17,7 @@ var NodeSqliteCompatDatabase = class {
  		try {
  			database.exec("PRAGMA busy_timeout = 5000");
  			database.exec("PRAGMA foreign_keys = ON");
@@ -265,15 +287,18 @@ index 0000000000000000000000000000000000000000..fc32074a4b7d46975eec166a7e2edbaf
 +	if (isReadOnly()) throw new Error("EmDash is read-only on this replica");
 +}
 diff --git a/src/astro/middleware/redirect.ts b/src/astro/middleware/redirect.ts
-index 629fe003bf28e913e8646620ad692ef3df6710b7..f72483ba955db12175918a402e0139af28ab2882 100644
+index 328ec79de5e3b65d3808ac27fffc9ce8b402e63e..970b9972f260d05df48cd3604f6b52d0ccc998df 100644
 --- a/src/astro/middleware/redirect.ts
 +++ b/src/astro/middleware/redirect.ts
-@@ -1,3 +1,4 @@
+@@ -25,6 +25,7 @@ import { defineMiddleware } from "astro:middleware";
+ // @ts-ignore - virtual module
+ import virtualConfig from "virtual:emdash/config";
+ 
 +import { isReadOnly } from "../../utils/read-only.js";
- /**
-  * Redirect middleware
-  *
-@@ -44,6 +45,7 @@ function warnUnsafeDestination(id: string): void {
+ import { after } from "../../after.js";
+ import { stripBasePath } from "../../api/public-url.js";
+ import { RedirectRepository } from "../../database/repositories/redirect.js";
+@@ -74,6 +75,7 @@ function warnUnsafeDestination(id: string): void {
  }
  
  function recordHitInBackground(repo: RedirectRepository, id: string): void {
@@ -281,25 +306,28 @@ index 629fe003bf28e913e8646620ad692ef3df6710b7..f72483ba955db12175918a402e0139af
  	after(async () => {
  		try {
  			await repo.recordHit(id);
-@@ -150,7 +152,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
- 		const missedByRedirect =
- 			isRedirectCode(response.status) && (location === "/404" || location === "/404/");
- 		const missedDirectly = response.status === 404 && pathname !== "/404" && pathname !== "/404/";
--		if (missedDirectly || missedByRedirect) {
-+		if (!isReadOnly() && (missedDirectly || missedByRedirect)) {
- 			const referrer = context.request.headers.get("referer") ?? null;
- 			const userAgent = context.request.headers.get("user-agent") ?? null;
- 			after(async () => {
+@@ -371,7 +373,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
+ 			const missedByRedirect =
+ 				isRedirectCode(response.status) && (location === "/404" || location === "/404/");
+ 			const missedDirectly = response.status === 404 && pathname !== "/404" && pathname !== "/404/";
+-			if (virtualConfig?.notFoundLog !== false && (missedDirectly || missedByRedirect)) {
++			if (!isReadOnly() && virtualConfig?.notFoundLog !== false && (missedDirectly || missedByRedirect)) {
+ 				const referrer = context.isPrerendered
+ 					? null
+ 					: (context.request.headers.get("referer") ?? null);
 diff --git a/src/astro/middleware.ts b/src/astro/middleware.ts
-index c8ecf5f3778fb3b29332bb4efaaeea8c1c4c5a82..f8fedc578a395c614fcdb5d3e12907b48a060329 100644
+index 454bbeb0736a347baa223e4d28b2f26bf41f7741..6d8f3f38f2cd0ed45a402ce7968dd8fbd33d7158 100644
 --- a/src/astro/middleware.ts
 +++ b/src/astro/middleware.ts
-@@ -1,3 +1,4 @@
+@@ -37,6 +37,7 @@ import { createScheduler as virtualCreateScheduler } from "virtual:emdash/schedu
+ // @ts-ignore - virtual module
+ import { createStorage as virtualCreateStorage } from "virtual:emdash/storage";
+ 
 +import { isReadOnly } from "../utils/read-only.js";
- /**
-  * EmDash middleware
-  *
-@@ -467,6 +468,7 @@ const NOOP_COOKIE_JAR = {
+ import { after } from "../after.js";
+ import { apiError } from "../api/error.js";
+ import { APPROVE_GUARD_PATH } from "../api/oauth-approve-guard.js";
+@@ -488,6 +489,7 @@ const NOOP_COOKIE_JAR = {
  const CRON_EVENT_URL = new URL("https://cron.emdash.internal/");
  
  function resolveConfiguredMigrationMode(config: EmDashConfig): RuntimeMigrationMode {
@@ -330,10 +358,10 @@ index 1f98d07ec556ee5897796cefb1f250a7a50b1272..a593301923b299871a67bd30d64de886
  	};
  }
 diff --git a/src/db/node-sqlite-compat.ts b/src/db/node-sqlite-compat.ts
-index f9487f8a86262d8c28b0780cbdd097e0b4252a3b..1477f379dfe866320d6aa78dc4763d1863d6f517 100644
+index 44fd3e26c65cb27142262b505c609881290f13d5..a5b389e3acee64577ac867834e1e6507f831e8ef 100644
 --- a/src/db/node-sqlite-compat.ts
 +++ b/src/db/node-sqlite-compat.ts
-@@ -42,6 +42,7 @@ export class NodeSqliteCompatDatabase {
+@@ -55,6 +55,7 @@ export class NodeSqliteCompatDatabase {
  		try {
  			database.exec("PRAGMA busy_timeout = 5000");
  			database.exec("PRAGMA foreign_keys = ON");
@@ -342,7 +370,7 @@ index f9487f8a86262d8c28b0780cbdd097e0b4252a3b..1477f379dfe866320d6aa78dc4763d18
  			database.exec("PRAGMA cache_size = -16000");
  			if (options.journalMode === "wal" && !options.readOnly) {
 diff --git a/src/db/sqlite-migrations.ts b/src/db/sqlite-migrations.ts
-index 978604fd2bfe799c55476f20bbc4a812bee35369..acd71e0b49cefee8b883328f8dd9a19cdb4f82e1 100644
+index 978604fd2bfe799c55476f20bbc4a812bee35369..7ac1881d0b4087a1b7f01d071326fb9cc811c514 100644
 --- a/src/db/sqlite-migrations.ts
 +++ b/src/db/sqlite-migrations.ts
 @@ -6,6 +6,7 @@ import { createMigrationTarget } from "../migrations/target.js";
@@ -358,20 +386,23 @@ index 978604fd2bfe799c55476f20bbc4a812bee35369..acd71e0b49cefee8b883328f8dd9a19c
  	context: MigrationExecutorFactoryContext,
  ): string {
 -	const configuredUrl = context.overrides?.database ?? manifestConfig.url;
-+	const configuredUrl = context.overrides?.database ??
-+		(manifestConfig.urlEnv ? context.env[manifestConfig.urlEnv] : undefined) ?? manifestConfig.url;
++	const configuredUrl =
++		context.overrides?.database ?? (manifestConfig.urlEnv ? context.env[manifestConfig.urlEnv] : undefined) ?? manifestConfig.url;
  	if (typeof configuredUrl !== "string" || configuredUrl.length === 0) {
  		throw new Error("SQLite migration database path is missing.");
  	}
 diff --git a/src/db/sqlite.ts b/src/db/sqlite.ts
-index 7767c114295d08c9f62a4128a69b058cc47a3e86..d78f67bde04ccdeeaeb04748f42d3fa2e5f47bde 100644
+index 7767c114295d08c9f62a4128a69b058cc47a3e86..b1fe95cdc1f29e3bfcad60c11df68e518f58f73a 100644
 --- a/src/db/sqlite.ts
 +++ b/src/db/sqlite.ts
-@@ -1,3 +1,4 @@
+@@ -7,6 +7,7 @@
+ 
+ import { type Dialect, SqliteDialect } from "kysely";
+ 
 +import { isReadOnly } from "../utils/read-only.js";
- /**
-  * SQLite runtime adapter
-  *
+ import type { SqliteConfig } from "./adapters.js";
+ import { openNodeSqliteDatabase } from "./node-sqlite-compat.js";
+ 
 @@ -15,10 +16,10 @@ import { openNodeSqliteDatabase } from "./node-sqlite-compat.js";
   */
  export function createDialect(config: SqliteConfig): Dialect {
@@ -386,32 +417,34 @@ index 7767c114295d08c9f62a4128a69b058cc47a3e86..d78f67bde04ccdeeaeb04748f42d3fa2
  	return new SqliteDialect({ database });
  }
 diff --git a/src/emdash-runtime.ts b/src/emdash-runtime.ts
-index 774a25a31d3da4c6039a5665fda651de9297cab1..6e7bebcbe0e4c4e4d7b1f8573ba54339f3b87d9f 100644
+index c5ab91a06c2ebb152eeadcfeca866caeea043a7b..9792fbf9594cc0c5f8dddd2b8a41052345d3091c 100644
 --- a/src/emdash-runtime.ts
 +++ b/src/emdash-runtime.ts
-@@ -1,3 +1,4 @@
+@@ -23,6 +23,7 @@ import { devServer } from "virtual:emdash/build";
+ import virtualConfig from "virtual:emdash/config";
+ import { z } from "zod";
+ 
 +import { isReadOnly, assertWritable } from "./utils/read-only.js";
- /**
-  * EmDashRuntime - Core runtime for EmDash CMS
-  *
-@@ -947,6 +948,7 @@ export class EmDashRuntime {
- 			invalidateContentCache?: PluginContentCacheInvalidator;
- 		} = {},
+ import { overlayDraft, saveContent, type ContentWrite } from "./api/content-save.js";
+ import { ErrorCode, mapErrorStatus } from "./api/errors.js";
+ import { buildManifestCollections, collectionsForHash } from "./api/handlers/manifest.js";
+@@ -1324,6 +1325,7 @@ export class EmDashRuntime {
+ 	async runScheduledTasksWithStats(
+ 		options: ScheduledTasksOptions = {},
  	): Promise<{ processed: number; published: PublishedRef[] }> {
 +		assertWritable();
  		if (options.invalidateContentCache) {
  			this.pluginContentCacheInvalidator = options.invalidateContentCache;
  		}
-@@ -1807,7 +1809,7 @@ export class EmDashRuntime {
+@@ -2904,6 +2906,7 @@ export class EmDashRuntime {
  		}
  
  		if (
--			localeCasingRepairVersion &&
-+			!isReadOnly() && localeCasingRepairVersion &&
++			!isReadOnly() &&
+ 			localeCasingRepairVersion &&
  			(configuredLocales.some(
  				(locale) => locale.includes("-") || locale !== locale.toLowerCase(),
- 			) ||
-@@ -1824,7 +1826,7 @@ export class EmDashRuntime {
+@@ -2921,7 +2924,7 @@ export class EmDashRuntime {
  		// wizard (the wizard and dev-bypass apply seeds explicitly). Run under a
  		// per-isolate lock keyed by the configured db so a reclaimed-and-rerun
  		// create() can't apply the seed a second time concurrently.
@@ -420,33 +453,33 @@ index 774a25a31d3da4c6039a5665fda651de9297cab1..6e7bebcbe0e4c4e4d7b1f8573ba54339
  			try {
  				const activation = await activateMediaUsageCapture(db, { writersDrained: true });
  				if (activation.outcome !== "active") {
-@@ -2204,6 +2206,7 @@ export class EmDashRuntime {
+@@ -3283,6 +3286,7 @@ export class EmDashRuntime {
  		// the runtime wrapper (firing content:afterPublish hooks). The first tick
  		// is ≥1s out, well after the synchronous assignment below.
- 		await phase("rt.cron", "Cron init (recovery deferred post-response)", async () => {
+ 		await phase("rt.cron", "Cron init", async () => {
 +			if (isReadOnly()) return;
  			try {
  				cronExecutor = new CronExecutor(resolveDb, invokeCronHook, deps.now);
  				// Plugin schedules are always database-backed. On long-lived runtimes this
-@@ -2332,7 +2335,7 @@ export class EmDashRuntime {
+@@ -3363,7 +3367,7 @@ export class EmDashRuntime {
  		);
  		sandboxRunner?.setContentActions?.(contentActions);
  
 -		if (ownsConfiguredDb && pluginStatesRead) {
 +		if (!isReadOnly() && ownsConfiguredDb && pluginStatesRead) {
- 			await phase("rt.lifecycle", "Config plugin install/activate", () =>
- 				runtime.installUnrecordedConfigPlugins(deps.plugins, new Map(pluginStates)),
- 			);
-@@ -2432,7 +2435,7 @@ export class EmDashRuntime {
+ 			// A sandbox that failed to load must not consume its first-install guard.
+ 			const configPlugins = [
+ 				...deps.plugins,
+@@ -3485,7 +3489,7 @@ export class EmDashRuntime {
  				const db = new Kysely<Database>({ dialect, log: kyselyLogOption() });
  
  				try {
--					await enforceRuntimeMigrationPolicy(db, deps.migrationMode ?? "auto");
-+					await enforceRuntimeMigrationPolicy(db, isReadOnly() ? "check" : (deps.migrationMode ?? "auto"));
- 				} catch (error) {
- 					// Only a failed migration run, or a lock its holder left behind,
- 					// backs off. Waiting behind a slow concurrent migrator, pending
-@@ -3013,9 +3016,11 @@ export class EmDashRuntime {
+-					await enforceRuntimeMigrationPolicy(db, deps.migrationMode ?? "auto", {
++					await enforceRuntimeMigrationPolicy(db, isReadOnly() ? "check" : (deps.migrationMode ?? "auto"), {
+ 						contentRowLimit: autoMigrationContentRowLimit(),
+ 						latestMigrationApplied: options?.latestMigrationApplied,
+ 					});
+@@ -4053,9 +4057,11 @@ export class EmDashRuntime {
  				}
  				return selections;
  			},
@@ -459,8 +492,8 @@ index 774a25a31d3da4c6039a5665fda651de9297cab1..6e7bebcbe0e4c4e4d7b1f8573ba54339
 +				if (!isReadOnly()) await optionsRepo.delete(key);
  			},
  			preferredHints,
- 			fallbackProviders: new Set([DEFAULT_COMMENT_MODERATOR_PLUGIN_ID]),
-@@ -3303,7 +3308,7 @@ export class EmDashRuntime {
+ 			// Env-configured SMTP gives way to an email plugin. Without env config,
+@@ -4343,7 +4349,7 @@ export class EmDashRuntime {
  	async ensureSearchHealthy(): Promise<void> {
  		// Non-SQLite has no FTS to verify; the check is a cheap synchronous
  		// branch, no need to cache it.
@@ -469,16 +502,45 @@ index 774a25a31d3da4c6039a5665fda651de9297cab1..6e7bebcbe0e4c4e4d7b1f8573ba54339
  		try {
  			await singleFlightCached(
  				this._searchHealthCache,
+diff --git a/src/plugins/manager.ts b/src/plugins/manager.ts
+index 6ca2854a8662511c3b507d93e4ab6df4806def49..f28cd6fa479ac4fa42aa09154e543001c71a0818 100644
+--- a/src/plugins/manager.ts
++++ b/src/plugins/manager.ts
+@@ -12,6 +12,7 @@
+ import type { Kysely } from "kysely";
+ import { sql } from "kysely";
+ 
++import { isReadOnly } from "../utils/read-only.js";
+ import { OptionsRepository } from "../database/repositories/options.js";
+ import type { Database } from "../database/types.js";
+ import type { Storage } from "../storage/types.js";
+@@ -612,9 +613,11 @@ export class PluginManager {
+ 			isActive: (pluginId) => this.isActive(pluginId),
+ 			getOption: (key) => optionsRepo.get<string>(key),
+ 			getOptions: (keys) => optionsRepo.getMany<string>(keys),
+-			setOption: (key, value) => optionsRepo.set(key, value),
++			setOption: async (key, value) => {
++				if (!isReadOnly()) await optionsRepo.set(key, value);
++			},
+ 			deleteOption: async (key) => {
+-				await optionsRepo.delete(key);
++				if (!isReadOnly()) await optionsRepo.delete(key);
+ 			},
+ 			preferredHints,
+ 		});
 diff --git a/src/redirects/artifacts.ts b/src/redirects/artifacts.ts
-index 033dd4464bb704920e556e1384beb63440b8a2e6..5c204115f8e07d0b7b0977661d057f0802a865b9 100644
+index b4e97de28f21f0cbe477f4cefc5a01f5a96413c0..5a0a12254f36247a4788bd68ec381cc8f0ba0b16 100644
 --- a/src/redirects/artifacts.ts
 +++ b/src/redirects/artifacts.ts
-@@ -1,3 +1,4 @@
+@@ -15,6 +15,7 @@
+ 
+ import type { Kysely } from "kysely";
+ 
 +import { isReadOnly } from "../utils/read-only.js";
- /**
-  * Published redirect artifacts.
-  *
-@@ -412,6 +413,7 @@ async function repairRedirectArtifacts(db: Kysely<Database>): Promise<void> {
+ import { after } from "../after.js";
+ import { RedirectRepository } from "../database/repositories/redirect.js";
+ import { withTransaction } from "../database/transaction.js";
+@@ -432,6 +433,7 @@ async function repairRedirectArtifacts(db: Kysely<Database>): Promise<void> {
  }
  
  function scheduleRedirectRepair(db: Kysely<Database>): void {
@@ -487,14 +549,17 @@ index 033dd4464bb704920e556e1384beb63440b8a2e6..5c204115f8e07d0b7b0977661d057f08
  	if (repairState.runningUntil > now) return;
  	const runningUntil = now + REPAIR_LEASE_MS;
 diff --git a/src/transfer/fence.ts b/src/transfer/fence.ts
-index 428d3a56306c74e1fc5a925a60a69bd75228e576..82aea55cb19d8f608d5738854f287929a9240899 100644
+index 428d3a56306c74e1fc5a925a60a69bd75228e576..d9da9fea604650be0d9d3f6514867a079681e416 100644
 --- a/src/transfer/fence.ts
 +++ b/src/transfer/fence.ts
-@@ -1,3 +1,4 @@
+@@ -8,6 +8,7 @@
+  * bump the export's write epoch without an extra query when none is.
+  */
+ 
 +import { isReadOnly, assertWritable } from "../utils/read-only.js";
- /**
-  * Unified site write fence: media-usage activation and transfer imports.
-  *
+ import { sql, type Kysely } from "kysely";
+ 
+ import { apiError } from "../api/error.js";
 @@ -176,6 +177,7 @@ const NOTHING_TO_RECORD: RecordSiteWrite = async () => {};
   * was captured while the write ran still sees it.
   */

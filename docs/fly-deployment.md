@@ -540,7 +540,7 @@ procedure, not a normal deploy.
 ## Local verification
 
 Local development defaults remain local SQLite, uploads, and sessions. The
-maintained `patches/emdash@1.2.0.patch` adds an opt-in read-only role and
+maintained `patches/emdash@1.8.0.patch` adds an opt-in read-only role and
 runtime SQLite URL resolution to the exact pinned EmDash version. Re-audit and
 update the patch/tests before upgrading EmDash; remove it if equivalent support
 lands upstream. It updates shipped runtime code and source, not generated

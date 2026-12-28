@@ -3,4 +3,4 @@ allowBuilds:
   esbuild: true
   sharp: true
 patchedDependencies:
-  emdash@1.2.0: patches/emdash@1.2.0.patch
+  emdash@1.8.0: patches/emdash@1.8.0.patch

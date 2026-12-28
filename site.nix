@@ -51,7 +51,7 @@ stdenv.mkDerivation (finalAttrs: {
       ];
     };
     fetcherVersion = 4;
-    hash = "sha256-tDAQEiKh5YysTuWf+KM1iYcHiRy7aM9r6v09DTX83nY=";
+    hash = "sha256-kijVg857EL4RJOnnbzaO8XOhvrlQtVQqyYfD18UAfTA=";
   };
 
   buildPhase = ''

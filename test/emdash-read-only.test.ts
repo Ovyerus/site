@@ -14,6 +14,7 @@ import { pathToFileURL } from "node:url";
 registerHooks({
   resolve(specifier, context, next) {
     if (specifier === "virtual:emdash/config") return { url: "data:text/javascript,export default {i18n:{locales:['en-AU']}}", shortCircuit: true };
+    if (specifier === "virtual:emdash/build") return { url: "data:text/javascript,export const devServer = false;", shortCircuit: true };
     if (specifier === "astro:middleware") return { url: "data:text/javascript,export const defineMiddleware = fn => fn", shortCircuit: true };
     return next(specifier, context);
   },
@@ -75,7 +76,7 @@ assert.throws(() => createDialect({url:file}), /must be true or false/);
 
   test("stale redirect artifacts still serve local rules without repairs, hit counts, or 404 writes", () => {
     check(String.raw`
-const { c: migrate } = await load("runner-wqt4BrIW.mjs");
+const { u: migrate } = await load("runner-BYp5a4HS.mjs");
 await migrate(db);
 await sql.raw("INSERT INTO _emdash_redirects (id, source, destination) VALUES ('probe', '/old', '/new')").execute(db);
 const state = (await sql.raw("SELECT * FROM _emdash_redirect_state").execute(db)).rows;
@@ -135,13 +136,13 @@ await runtime.dispose(); await override.dispose();
 
   test("replica cold start checks migrations, skips repairs/lifecycle/cron, reads pages and fails closed on writes", () => {
     check(String.raw`
-const { c: migrate } = await load("runner-wqt4BrIW.mjs");
+const { u: migrate } = await load("runner-BYp5a4HS.mjs");
 await migrate(db);
 const before = (await sql.raw("SELECT COUNT(*) AS count FROM options").execute(db)).rows[0].count;
 process.env.EMDASH_READ_ONLY = "true";
-const { n: EmDashRuntime } = await load("emdash-runtime-C4oFeVpN.mjs");
+const { n: EmDashRuntime } = await load("emdash-runtime-DIoG4i59.mjs");
 const { sqlite } = await load("db/index.mjs");
-const { C: definePlugin } = await load("menus-DL8IPIcm.mjs");
+const { r: definePlugin } = await load("json-schema-BWXko6oR.mjs");
 let lifecycle = 0, schedulers = 0;
 const deps = {
  config:{database:sqlite({url:file})}, createDialect, plugins:[definePlugin({
@@ -158,7 +159,7 @@ assert.equal(lifecycle, 0);
 assert.equal(schedulers, 0);
 await runtime.ensureSearchHealthy();
 await assert.rejects(runtime.runScheduledTasks(), /read-only/);
-const fence = await load("fence-vc3aHgRA.mjs");
+const fence = await load("fence-CJJNUEum.mjs");
 await assert.rejects(fence[Object.keys(fence).find(k => fence[k].name === "assertSiteWriteAllowed")](runtime.db), /read-only/);
 assert.equal((await sql.raw("SELECT COUNT(*) AS count FROM options").execute(db)).rows[0].count, before);
 assert.equal((await sql.raw("SELECT COUNT(*) AS count FROM _plugin_state WHERE plugin_id = 'replica-probe'").execute(db)).rows[0].count, 0);
@@ -169,7 +170,7 @@ await runtime.db.destroy();
   test("a replica with pending migrations refuses startup rather than auto-migrating or skipping", () => {
     check(String.raw`
 process.env.EMDASH_READ_ONLY = "true";
-const { n: EmDashRuntime } = await load("emdash-runtime-C4oFeVpN.mjs");
+const { n: EmDashRuntime } = await load("emdash-runtime-DIoG4i59.mjs");
 const { sqlite } = await load("db/index.mjs");
 await assert.rejects(EmDashRuntime.create({
  config:{database:sqlite({url:file})},createDialect,plugins:[],

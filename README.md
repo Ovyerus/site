@@ -222,7 +222,7 @@ targets. It deploys the primary first, then replicas, using the same image
 digest and explicit targets. The initial volume migration/bootstrap is a
 separate, manually verified rollout.
 
-EmDash is pinned to 1.2.0 with a maintained replica-safety patch. Replicas
+EmDash is pinned to 1.8.0 with a maintained replica-safety patch. Replicas
 enforce read-only SQLite and do not run migrations, maintenance, telemetry
 writes, or announcement jobs. Changing the dependency version requires
 updating/re-auditing the patch and running the replica smoke tests.

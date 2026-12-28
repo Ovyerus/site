@@ -9,12 +9,12 @@ import {
 } from "@aws-sdk/client-s3";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createStorage } from "~lib/emdash-storage";
-// Installed EmDash 1.2.0 handlers, not reimplementations; re-audit on upgrade.
+// Installed EmDash 1.8.0 handlers, not reimplementations; re-audit on upgrade.
 import {
   a as deleteBackupArchive,
   l as listBackupArchives,
-} from "../node_modules/emdash/dist/backup-CZt5Mzwx.mjs";
-import { t as TransferStage } from "../node_modules/emdash/dist/stage-DhzZuYaT.mjs";
+} from "../node_modules/emdash/dist/backup-_v7yRRmL.mjs";
+import { t as TransferStage } from "../node_modules/emdash/dist/stage-U3uNbBQK.mjs";
 
 beforeEach(() => {
   const env = {
@@ -251,9 +251,8 @@ describe("public media / private backup and transfer storage", () => {
   );
 
   test("bare private namespace roots are not readable or writable objects", async () => {
-    const { GET } = await import(
-      "../node_modules/emdash/dist/astro/routes/api/media/file/_...key_.mjs"
-    );
+    const { GET } =
+      await import("../node_modules/emdash/dist/astro/routes/api/media/file/_...key_.mjs");
     const io = transport();
     const storage = createStorage();
     for (const key of ["backups", "transfers", "BACKUPS"]) {
